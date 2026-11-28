@@ -1,0 +1,26 @@
+:root {
+  /* Color Palette — derived from royal crimson & champagne gold invitation */
+  --color-bg-deep: #2d080a;
+  --color-bg-card: #5c060b;
+  --color-bg-card-light: #8b0c13;
+
+  --color-gold: #e6c67c;
+  --color-gold-soft: #d4b06a;
+  --color-gold-muted: rgba(230, 198, 124, 0.25);
+
+  --color-text-primary: #f5e6c8;
+  --color-text-secondary: #d8b982;
+  --color-text-dark: #2d080a;
+
+  --color-border-subtle: rgba(230, 198, 124, 0.18);
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Layout (390px mobile-first baseline) */
+  --container-max: 1120px;
+  --mobile-gutter: 1.25rem;
+}
+
