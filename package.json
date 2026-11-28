@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && remix vite:build",
     "lint": "tsc --noEmit",
     "preview": "vite preview"
   },
@@ -25,4 +25,3 @@
     "typescript": "^5.6.3"
   }
 }
-
