@@ -149,9 +149,9 @@ export function InvitationCover({ onOpen }: InvitationCoverProps) {
               initial={{ x: '-140%' }}
               animate={{ x: '280%' }}
               transition={{
-                duration: 2.8,
+                duration: 2,
                 repeat: Infinity,
-                repeatDelay: 1.4,
+                repeatDelay: 0.5,
                 ease: 'easeInOut',
               }}
             />
