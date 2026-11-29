@@ -108,7 +108,7 @@ export function QuoteSection({ active = true }: QuoteSectionProps) {
         {/* Letter-by-letter Typed Quote */}
         <blockquote
           aria-label={`"${quote.text}" — ${quote.author}, ${quote.source}`}
-          className="m-0"
+          className="relative m-0"
         >
           <p className="font-display text-[1.55rem] font-normal italic leading-[1.6] tracking-[0.015em] text-[var(--color-gold)] drop-shadow-[0_2px_18px_rgba(230,198,124,0.14)] sm:text-[2.05rem] sm:leading-[1.55] md:text-[2.35rem]">
             <span>{typedText}</span>
@@ -132,6 +132,36 @@ export function QuoteSection({ active = true }: QuoteSectionProps) {
               {remainingText}
             </span>
           </p>
+
+          {/* Vertical glare pass across the letterforms once typing completes */}
+          {isComplete && !shouldReduceMotion && (
+            <motion.p
+              aria-hidden="true"
+              initial={{ backgroundPosition: '100% 0%', opacity: 0 }}
+              animate={{ backgroundPosition: '0% 0%', opacity: [0, 1, 1, 0] }}
+              transition={{
+                backgroundPosition: {
+                  duration: 1.55,
+                  delay: 0.12,
+                  ease: [0.25, 0.1, 0.25, 1],
+                },
+                opacity: {
+                  duration: 1.55,
+                  delay: 0.12,
+                  times: [0, 0.12, 0.88, 1],
+                  ease: 'easeInOut',
+                },
+              }}
+              style={{
+                backgroundImage:
+                  'linear-gradient(90deg, transparent 0%, transparent 38%, rgba(255, 250, 232, 0.92) 50%, transparent 62%, transparent 100%)',
+                backgroundSize: '250% 100%',
+              }}
+              className="pointer-events-none absolute inset-0 select-none bg-clip-text font-display text-[1.55rem] font-normal italic leading-[1.6] tracking-[0.015em] text-transparent drop-shadow-[0_0_12px_rgba(255,248,220,0.45)] sm:text-[2.05rem] sm:leading-[1.55] md:text-[2.35rem]"
+            >
+              {fullText}
+            </motion.p>
+          )}
         </blockquote>
 
         {/* Attribution — fades in smoothly once the quote finishes typing */}
