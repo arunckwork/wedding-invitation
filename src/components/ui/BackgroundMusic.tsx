@@ -11,12 +11,11 @@ interface BackgroundMusicProps {
   shouldPlay: boolean;
   visible: boolean;
   targetVolume?: number;
-  fadeInMs?: number;
 }
 
 /**
- * Plays looping background music with a smooth volume fade-in and renders
- * a floating mute/unmute button in the bottom-right corner.
+ * Plays looping background music and renders a floating mute/unmute button
+ * in the bottom-right corner.
  */
 export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusicProps>(
   function BackgroundMusic(
@@ -25,12 +24,10 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
       shouldPlay,
       visible,
       targetVolume = 0.55,
-      fadeInMs = 1200,
     },
     ref
   ) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const rafRef = useRef<number | null>(null);
     const hasStartedRef = useRef(false);
     const [isMuted, setIsMuted] = useState(false);
 
@@ -47,30 +44,6 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
       },
     }));
 
-    const startFadeIn = (audio: HTMLAudioElement) => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-      }
-      audio.volume = 0;
-      const startTime = performance.now();
-
-      const step = (now: number) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / fadeInMs, 1);
-        // Gentle ease-out curve for natural fade-in
-        const eased = 1 - Math.pow(1 - progress, 2);
-        audio.volume = eased * targetVolume;
-
-        if (progress < 1) {
-          rafRef.current = requestAnimationFrame(step);
-        } else {
-          rafRef.current = null;
-        }
-      };
-
-      rafRef.current = requestAnimationFrame(step);
-    };
-
     useEffect(() => {
       const audio = audioRef.current;
       if (!audio || !shouldPlay || hasStartedRef.current) return;
@@ -78,35 +51,20 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
       hasStartedRef.current = true;
       audio.currentTime = 0;
       audio.muted = isMuted;
-      audio.volume = 0;
+      audio.volume = targetVolume;
 
       if (!audio.paused) {
-        startFadeIn(audio);
         return;
       }
 
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            startFadeIn(audio);
-          })
-          .catch(() => {
-            // Autoplay blocked by browser; user can start playback via floating button
-            setIsMuted(true);
-          });
-      } else {
-        startFadeIn(audio);
+        playPromise.catch(() => {
+          // Autoplay blocked by browser; user can start playback via floating button
+          setIsMuted(true);
+        });
       }
     }, [shouldPlay]);
-
-    useEffect(() => {
-      return () => {
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current);
-        }
-      };
-    }, []);
 
     const handleToggleMute = () => {
       const audio = audioRef.current;
@@ -116,17 +74,11 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
       setIsMuted(nextMuted);
       audio.muted = nextMuted;
 
-      if (!nextMuted && audio.paused) {
-        audio
-          .play()
-          .then(() => {
-            if (audio.volume === 0) {
-              startFadeIn(audio);
-            }
-          })
-          .catch(() => {});
-      } else if (!nextMuted && audio.volume === 0) {
-        startFadeIn(audio);
+      if (!nextMuted) {
+        audio.volume = targetVolume;
+        if (audio.paused) {
+          audio.play().catch(() => {});
+        }
       }
     };
 
