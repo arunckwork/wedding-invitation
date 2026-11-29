@@ -13,6 +13,11 @@ export interface SiteConfig {
     invitationLine: string;
     openLabel: string;
   };
+  quote: {
+    text: string;
+    author: string;
+    source: string;
+  };
 }
 
 export const siteConfig: SiteConfig = {
@@ -30,6 +35,11 @@ export const siteConfig: SiteConfig = {
   cover: {
     invitationLine: 'Cordially Invites',
     openLabel: 'Open',
+  },
+  quote: {
+    text: 'The true revolutionary is guided by great feelings of love',
+    author: 'Che Guevara',
+    source: 'Socialism and Man in Cuba (1965)',
   },
 };
 
