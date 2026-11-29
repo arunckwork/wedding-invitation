@@ -30,6 +30,7 @@ const config: Config = {
       fontFamily: {
         display: ['var(--font-display)', 'serif'],
         serif: ['var(--font-serif)', 'serif'],
+        script: ['var(--font-script)', 'cursive'],
         sans: ['var(--font-sans)', 'sans-serif'],
       },
       backgroundImage: {

@@ -6,18 +6,21 @@ import { SparkleField } from '@/components/ui/SparkleField';
 interface QuoteSectionProps {
   /** Whether the section has been revealed and should run its typing animation */
   active?: boolean;
+  /** Invoked 3 seconds after the quote completes typing so the next section can fade in */
+  onFinished?: () => void;
 }
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const START_DELAY_MS = 450;
 const CHAR_INTERVAL_MS = 68;
 const WORD_PAUSE_MS = 160;
+const HOLD_AFTER_COMPLETE_MS = 3000;
 
 /**
  * Opening section of the invitation letter featuring Che Guevara's quote
  * revealed letter-by-letter with a typewriter animation.
  */
-export function QuoteSection({ active = true }: QuoteSectionProps) {
+export function QuoteSection({ active = true, onFinished }: QuoteSectionProps) {
   const { quote } = siteConfig;
   const shouldReduceMotion = useReducedMotion();
   const fullText = `“${quote.text}”`;
@@ -65,10 +68,23 @@ export function QuoteSection({ active = true }: QuoteSectionProps) {
   const typedText = fullText.slice(0, visibleCount);
   const remainingText = fullText.slice(visibleCount);
 
+  useEffect(() => {
+    if (!active || !isComplete || !onFinished) return;
+
+    const finishTimer = window.setTimeout(() => {
+      onFinished();
+    }, HOLD_AFTER_COMPLETE_MS);
+
+    return () => window.clearTimeout(finishTimer);
+  }, [active, isComplete, onFinished]);
+
   return (
-    <section
+    <motion.section
       id="quote"
       aria-label="Opening Quote"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 1.15, ease: EASE_OUT }}
       className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-4 py-20 sm:px-8"
     >
       {/* Subtle ambient crimson glow behind the quote */}
@@ -192,6 +208,6 @@ export function QuoteSection({ active = true }: QuoteSectionProps) {
           </span>
         </motion.figcaption>
       </motion.figure>
-    </section>
+    </motion.section>
   );
 }
