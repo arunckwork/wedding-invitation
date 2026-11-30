@@ -44,15 +44,26 @@ export function VenueMap() {
         {reception.venue}
       </p>
 
-      <div className="mt-5 w-full max-w-[540px] overflow-hidden rounded-xl border border-[rgba(230,198,124,0.35)] bg-[rgba(39,4,6,0.6)] shadow-[0_12px_32px_rgba(0,0,0,0.4)] sm:mt-6">
-        <iframe
-          src={reception.mapEmbedUrl}
-          title={`${reception.mapHeading} — ${reception.venue}`}
-          className="block h-[250px] w-full border-0 sm:h-[310px]"
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
+      <div className="group relative mt-5 w-full max-w-[540px] rounded-xl border border-[rgba(230,198,124,0.4)] bg-[rgba(39,4,6,0.75)] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] sm:mt-6">
+        <div className="relative overflow-hidden rounded-lg border border-[rgba(230,198,124,0.2)] bg-[#270406]">
+          <iframe
+            src={reception.mapEmbedUrl}
+            title={`${reception.mapHeading} — ${reception.venue}`}
+            className="block h-[250px] w-full border-0 transition-[filter] duration-500 [filter:invert(92%)_hue-rotate(155deg)_sepia(35%)_saturate(135%)_brightness(0.84)_contrast(1.06)] group-hover:[filter:invert(90%)_hue-rotate(155deg)_sepia(25%)_saturate(125%)_brightness(0.92)_contrast(1.04)] sm:h-[310px]"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+          {/* Subtle crimson & gold vignette so the map blends into the card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-lg bg-[radial-gradient(ellipse_at_center,transparent_58%,rgba(39,4,6,0.55)_100%)] shadow-[inset_0_0_24px_rgba(39,4,6,0.65)] mix-blend-multiply"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-lg bg-[rgba(92,6,11,0.18)] mix-blend-color"
+          />
+        </div>
       </div>
 
       <div className="mt-6 sm:mt-7">
