@@ -172,7 +172,7 @@ export function CeremonyInfo() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 1.0, ease: EASE_OUT }}
-        className="relative mx-auto w-full max-w-[740px] overflow-hidden rounded-[6px] bg-[radial-gradient(ellipse_at_50%_42%,#4c060a_0%,#380407_55%,#270406_100%)] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.6),0_0_80px_rgba(92,6,11,0.28)] sm:p-7"
+        className="relative -mx-3 w-[calc(100%+1.5rem)] max-w-[740px] overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#4c060a_0%,#380407_55%,#270406_100%)] p-0 sm:mx-auto sm:w-full sm:rounded-[6px] sm:p-7 sm:shadow-[0_24px_64px_rgba(0,0,0,0.6),0_0_80px_rgba(92,6,11,0.28)]"
       >
         {/* Ornate Gold Frame Overlay (unclipped perimeter segments) */}
         <div
