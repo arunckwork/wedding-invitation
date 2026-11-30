@@ -31,22 +31,9 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
     const hasStartedRef = useRef(false);
     const [isMuted, setIsMuted] = useState(false);
 
-    useImperativeHandle(ref, () => ({
-      prime() {
-        const audio = audioRef.current;
-        if (!audio || hasStartedRef.current) return;
-        // Start silent playback synchronously on user click so browsers never block unmuting after the animation
-        audio.muted = true;
-        audio.volume = 0;
-        audio.play().catch(() => {
-          // Ignore if blocked; will retry when shouldPlay turns true
-        });
-      },
-    }));
-
-    useEffect(() => {
+    const startPlayback = () => {
       const audio = audioRef.current;
-      if (!audio || !shouldPlay || hasStartedRef.current) return;
+      if (!audio || hasStartedRef.current) return;
 
       hasStartedRef.current = true;
       audio.currentTime = 0;
@@ -64,6 +51,15 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
           setIsMuted(true);
         });
       }
+    };
+
+    useImperativeHandle(ref, () => ({
+      prime: startPlayback,
+    }));
+
+    useEffect(() => {
+      if (!shouldPlay) return;
+      startPlayback();
     }, [shouldPlay]);
 
     const handleToggleMute = () => {

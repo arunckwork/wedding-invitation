@@ -1,15 +1,19 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { InvitationCover } from '@/components/sections/InvitationCover';
 import { QuoteSection } from '@/components/sections/QuoteSection';
 import { WeddingBanner } from '@/components/sections/WeddingBanner';
+import { CeremonyInfo } from '@/components/sections/CeremonyInfo';
 import { BackgroundMusic, type BackgroundMusicHandle } from '@/components/ui/BackgroundMusic';
 import { useLenis } from '@/hooks/useLenis';
 
 type InvitationStage = 'cover' | 'quote' | 'banner';
 
+const BANNER_AUTO_SCROLL_DELAY_MS = 3200;
+const BANNER_AUTO_SCROLL_DURATION_SEC = 2.8;
+
 export function App() {
-  useLenis();
+  const { scrollToElement } = useLenis();
   const [stage, setStage] = useState<InvitationStage>('cover');
   const musicRef = useRef<BackgroundMusicHandle | null>(null);
   const isOpened = stage !== 'cover';
@@ -26,6 +30,34 @@ export function App() {
   const handleQuoteFinished = useCallback(() => {
     setStage('banner');
   }, []);
+
+  // Smoothly and slowly auto-scroll from WeddingBanner to CeremonyInfo after the banner reveals
+  useEffect(() => {
+    if (stage !== 'banner') return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let cancelled = false;
+
+    const cancelAutoScroll = () => {
+      cancelled = true;
+    };
+
+    window.addEventListener('wheel', cancelAutoScroll, { passive: true, once: true });
+    window.addEventListener('touchstart', cancelAutoScroll, { passive: true, once: true });
+
+    const timerId = window.setTimeout(() => {
+      if (cancelled || window.scrollY > 30) return;
+      scrollToElement('#ceremony-info', { duration: BANNER_AUTO_SCROLL_DURATION_SEC });
+    }, BANNER_AUTO_SCROLL_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+      window.removeEventListener('wheel', cancelAutoScroll);
+      window.removeEventListener('touchstart', cancelAutoScroll);
+    };
+  }, [stage, scrollToElement]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -53,7 +85,10 @@ export function App() {
                     onFinished={handleQuoteFinished}
                   />
                 ) : (
-                  <WeddingBanner key="banner" />
+                  <div key="banner-flow">
+                    <WeddingBanner />
+                    <CeremonyInfo />
+                  </div>
                 )}
               </AnimatePresence>
 
