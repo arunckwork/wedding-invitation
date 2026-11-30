@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import { siteConfig, type FamilyParents } from '@/config/site';
+import { Countdown } from '@/components/sections/Countdown';
+import { VenueMap } from '@/components/sections/VenueMap';
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
@@ -155,11 +157,51 @@ function ParentsBlock({ parents }: { parents: FamilyParents }) {
   );
 }
 
+interface DateLockupProps {
+  dayOfWeek: string;
+  day: string;
+  month: string;
+  year: string;
+  className?: string;
+}
+
+/**
+ * Displays the day-of-week, day number, month, and year in the signature gold lockup.
+ */
+function DateLockup({ dayOfWeek, day, month, year, className = '' }: DateLockupProps) {
+  return (
+    <div className={`flex flex-col items-center ${className}`}>
+      <div className="flex items-center justify-center gap-4 sm:gap-5">
+        <span className="font-serif text-[0.78rem] uppercase tracking-[0.18em] text-[var(--color-text-primary)] sm:text-[0.9rem]">
+          {dayOfWeek}
+        </span>
+        <span
+          aria-hidden="true"
+          className="h-5 w-px bg-[var(--color-gold)] opacity-55"
+        />
+        <span className="font-display text-[1.9rem] font-normal leading-none text-[var(--color-gold)] sm:text-[2.25rem]">
+          {day}
+        </span>
+        <span
+          aria-hidden="true"
+          className="h-5 w-px bg-[var(--color-gold)] opacity-55"
+        />
+        <span className="font-serif text-[0.78rem] uppercase tracking-[0.18em] text-[var(--color-text-primary)] sm:text-[0.9rem]">
+          {month}
+        </span>
+      </div>
+      <span className="mt-3 font-serif text-[1.05rem] tracking-[0.14em] text-[var(--color-gold-soft)] sm:text-[1.15rem]">
+        {year}
+      </span>
+    </div>
+  );
+}
+
 /**
  * Ceremony Info section framed with an ornate gold border over deep velvet crimson.
  */
 export function CeremonyInfo() {
-  const { couple, date, ceremony } = siteConfig;
+  const { couple, date, ceremony, reception } = siteConfig;
 
   return (
     <section
@@ -303,31 +345,69 @@ export function CeremonyInfo() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.8, delay: 0.6, ease: EASE_OUT }}
-              className="mt-7 flex flex-col items-center sm:mt-8"
+              className="mt-7 sm:mt-8"
             >
-              <div className="flex items-center justify-center gap-4 sm:gap-5">
-                <span className="font-serif text-[0.78rem] uppercase tracking-[0.18em] text-[var(--color-text-primary)] sm:text-[0.9rem]">
-                  {date.dayOfWeek}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="h-5 w-px bg-[var(--color-gold)] opacity-55"
-                />
-                <span className="font-display text-[1.9rem] font-normal leading-none text-[var(--color-gold)] sm:text-[2.25rem]">
-                  {date.day}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="h-5 w-px bg-[var(--color-gold)] opacity-55"
-                />
-                <span className="font-serif text-[0.78rem] uppercase tracking-[0.18em] text-[var(--color-text-primary)] sm:text-[0.9rem]">
-                  {date.month}
-                </span>
-              </div>
-              <span className="mt-3 font-serif text-[1.05rem] tracking-[0.14em] text-[var(--color-gold-soft)] sm:text-[1.15rem]">
-                {date.year}
-              </span>
+              <DateLockup
+                dayOfWeek={date.dayOfWeek}
+                day={date.day}
+                month={date.month}
+                year={date.year}
+              />
             </motion.div>
+
+            {/* Reception Info */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.8, delay: 0.7, ease: EASE_OUT }}
+              className="mt-10 flex flex-col items-center sm:mt-12"
+            >
+              <h3 className="font-display text-[1.05rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-gold)] sm:text-[1.25rem]">
+                {reception.heading}
+              </h3>
+
+              <p className="mt-5 font-serif text-[0.78rem] uppercase tracking-[0.18em] text-[var(--color-gold-soft)] sm:mt-6 sm:text-[0.9rem]">
+                {reception.introLine}
+              </p>
+
+              <p className="mt-1.5 font-serif text-[1rem] text-[var(--color-text-primary)] sm:text-[1.15rem]">
+                {reception.venue}
+              </p>
+
+              <DateLockup
+                dayOfWeek={reception.date.dayOfWeek}
+                day={reception.date.day}
+                month={reception.date.month}
+                year={reception.date.year}
+                className="mt-6 sm:mt-7"
+              />
+
+              <div className="mt-6 flex items-center justify-center gap-10 sm:mt-7 sm:gap-14">
+                <div className="flex flex-col items-center">
+                  <span className="font-serif text-[0.72rem] uppercase tracking-[0.22em] text-[var(--color-text-secondary)] sm:text-[0.8rem]">
+                    {reception.fromLabel}
+                  </span>
+                  <span className="mt-1 font-display text-[1.25rem] font-normal tracking-[0.06em] text-[var(--color-gold)] sm:text-[1.45rem]">
+                    {reception.timeFrom}
+                  </span>
+                </div>
+                <div className="flex flex-col items-center">
+                  <span className="font-serif text-[0.72rem] uppercase tracking-[0.22em] text-[var(--color-text-secondary)] sm:text-[0.8rem]">
+                    {reception.toLabel}
+                  </span>
+                  <span className="mt-1 font-display text-[1.25rem] font-normal tracking-[0.06em] text-[var(--color-gold)] sm:text-[1.45rem]">
+                    {reception.timeTo}
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Countdown & Add to Calendar */}
+            <Countdown />
+
+            {/* Reception Venue Map & Directions */}
+            <VenueMap />
           </div>
         </div>
       </motion.div>
