@@ -15,12 +15,13 @@
   --color-border-subtle: rgba(230, 198, 124, 0.18);
 
   /* Typography */
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
-  --font-script: 'Parisienne', Georgia, cursive;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-cover-display: 'Pinyon Script', Georgia, cursive;
-  --font-cover-serif: 'Lora', Georgia, serif;
+  --font-display: 'Playfair Display', 'Noto Serif Malayalam', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', 'Noto Serif Malayalam', Georgia, serif;
+  --font-script: 'Parisienne', 'Noto Serif Malayalam', Georgia, cursive;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Serif Malayalam', system-ui, -apple-system, sans-serif;
+  --font-cover-display: 'Pinyon Script', 'Noto Serif Malayalam', Georgia, cursive;
+  --font-cover-serif: 'Lora', 'Noto Serif Malayalam', Georgia, serif;
+  --font-malayalam: 'Noto Serif Malayalam', Georgia, serif;
 
   /* Layout (390px mobile-first baseline) */
   --container-max: 1120px;

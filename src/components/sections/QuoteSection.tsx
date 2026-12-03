@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { siteConfig } from '@/config/site';
+import { useLanguage } from '@/context/LanguageContext';
 import { SparkleField } from '@/components/ui/SparkleField';
 
 interface QuoteSectionProps {
@@ -16,24 +16,35 @@ const CHAR_INTERVAL_MS = 68;
 const WORD_PAUSE_MS = 160;
 const HOLD_AFTER_COMPLETE_MS = 3000;
 
+function splitGraphemes(text: string, lang: string): string[] {
+  const SegmenterCtor = (Intl as unknown as { Segmenter?: new (locale: string, opts: { granularity: 'grapheme' }) => { segment: (input: string) => Iterable<{ segment: string }> } }).Segmenter;
+  if (typeof SegmenterCtor === 'function') {
+    const segmenter = new SegmenterCtor(lang, { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(text), (s) => s.segment);
+  }
+  return Array.from(text);
+}
+
 /**
  * Opening section of the invitation letter featuring Che Guevara's quote
  * revealed letter-by-letter with a typewriter animation.
  */
 export function QuoteSection({ active = true, onFinished }: QuoteSectionProps) {
-  const { quote } = siteConfig;
+  const { config, language } = useLanguage();
+  const { quote } = config;
   const shouldReduceMotion = useReducedMotion();
   const fullText = `“${quote.text}”`;
+  const graphemes = useMemo(() => splitGraphemes(fullText, language), [fullText, language]);
 
   const [visibleCount, setVisibleCount] = useState<number>(() =>
-    shouldReduceMotion ? fullText.length : 0
+    shouldReduceMotion ? graphemes.length : 0
   );
 
   useEffect(() => {
     if (!active) return;
 
     if (shouldReduceMotion) {
-      setVisibleCount(fullText.length);
+      setVisibleCount(graphemes.length);
       return;
     }
 
@@ -46,8 +57,8 @@ export function QuoteSection({ active = true, onFinished }: QuoteSectionProps) {
         currentIndex += 1;
         setVisibleCount(currentIndex);
 
-        if (currentIndex < fullText.length) {
-          const justTyped = fullText[currentIndex - 1];
+        if (currentIndex < graphemes.length) {
+          const justTyped = graphemes[currentIndex - 1];
           const nextDelay =
             justTyped === ' ' ? CHAR_INTERVAL_MS + WORD_PAUSE_MS : CHAR_INTERVAL_MS;
           scheduleNext(nextDelay);
@@ -62,11 +73,11 @@ export function QuoteSection({ active = true, onFinished }: QuoteSectionProps) {
         window.clearTimeout(timerId);
       }
     };
-  }, [active, fullText, shouldReduceMotion]);
+  }, [active, graphemes, shouldReduceMotion]);
 
-  const isComplete = visibleCount >= fullText.length;
-  const typedText = fullText.slice(0, visibleCount);
-  const remainingText = fullText.slice(visibleCount);
+  const isComplete = visibleCount >= graphemes.length;
+  const typedText = graphemes.slice(0, visibleCount).join('');
+  const remainingText = graphemes.slice(visibleCount).join('');
 
   useEffect(() => {
     if (!active || !isComplete || !onFinished) return;
@@ -81,7 +92,7 @@ export function QuoteSection({ active = true, onFinished }: QuoteSectionProps) {
   return (
     <motion.section
       id="quote"
-      aria-label="Opening Quote"
+      aria-label={quote.ariaLabel}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 1.15, ease: EASE_OUT }}

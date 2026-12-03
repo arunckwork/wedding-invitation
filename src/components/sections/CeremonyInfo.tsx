@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { siteConfig, type FamilyParents } from '@/config/site';
+import { type FamilyParents } from '@/config/site';
+import { useLanguage } from '@/context/LanguageContext';
 import { Countdown } from '@/components/sections/Countdown';
 import { VenueMap } from '@/components/sections/VenueMap';
 
@@ -201,12 +202,14 @@ function DateLockup({ dayOfWeek, day, month, year, className = '' }: DateLockupP
  * Ceremony Info section framed with an ornate gold border over deep velvet crimson.
  */
 export function CeremonyInfo() {
-  const { couple, date, ceremony, reception } = siteConfig;
+  const { config, language } = useLanguage();
+  const { couple, date, ceremony, reception } = config;
+  const isMalayalam = language === 'ml';
 
   return (
     <section
       id="ceremony-info"
-      aria-label="Ceremony Information"
+      aria-label={ceremony.ariaLabel}
       className="relative flex min-h-svh w-full items-center justify-center py-12 sm:py-16"
     >
       <motion.div
@@ -308,7 +311,13 @@ export function CeremonyInfo() {
               transition={{ duration: 0.9, delay: 0.4, ease: EASE_OUT }}
               className="my-10 flex flex-col items-center sm:my-12"
             >
-              <h3 className="flex flex-col items-center font-display text-[2.35rem] font-normal leading-tight tracking-[0.02em] text-[var(--color-gold)] sm:text-[3.15rem]">
+              <h3
+                className={`flex flex-col items-center font-display font-normal leading-tight text-[var(--color-gold)] ${
+                  isMalayalam
+                    ? 'text-[1.85rem] sm:text-[2.45rem]'
+                    : 'text-[2.35rem] tracking-[0.02em] sm:text-[3.15rem]'
+                }`}
+              >
                 <span>{couple.partnerOneFull}</span>
                 <span className="my-2 font-serif text-[1.25rem] font-normal text-[var(--color-gold-soft)] sm:my-3 sm:text-[1.5rem]">
                   &amp;

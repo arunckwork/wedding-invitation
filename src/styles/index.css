@@ -26,6 +26,20 @@
   }
 }
 
+/* Malayalam script typography adjustments: prevent wide tracking from breaking ligatures */
+html[lang='ml'] {
+  --font-display: 'Playfair Display', 'Noto Serif Malayalam', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', 'Noto Serif Malayalam', Georgia, serif;
+  --font-script: 'Noto Serif Malayalam', Georgia, serif;
+  --font-cover-display: 'Noto Serif Malayalam', Georgia, serif;
+  --font-cover-serif: 'Lora', 'Noto Serif Malayalam', Georgia, serif;
+}
+
+html[lang='ml'] body * {
+  letter-spacing: normal !important;
+  font-style: normal;
+}
+
 /* Lenis smooth scrolling recommended defaults */
 html.lenis,
 html.lenis body {

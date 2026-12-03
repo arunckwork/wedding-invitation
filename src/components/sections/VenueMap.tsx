@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { siteConfig } from '@/config/site';
+import { useLanguage } from '@/context/LanguageContext';
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
@@ -25,7 +25,8 @@ function DirectionsIcon({ className }: { className?: string }) {
  * Reception venue Google Map & Get Directions sub-section inside CeremonyInfo.
  */
 export function VenueMap() {
-  const { reception } = siteConfig;
+  const { config } = useLanguage();
+  const { reception } = config;
 
   return (
     <motion.div

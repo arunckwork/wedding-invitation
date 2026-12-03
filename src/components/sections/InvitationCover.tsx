@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { siteConfig } from '@/config/site';
+import { useLanguage } from '@/context/LanguageContext';
 import { SparkleField } from '@/components/ui/SparkleField';
 import { ExplodingImage, type ExplodePhase } from '@/components/ui/ExplodingImage';
 import { GoldDust, type DustOriginRect } from '@/components/ui/GoldDust';
@@ -54,7 +54,9 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const;
  * Full-viewport wedding invitation cover card matching the royal crimson & gold aesthetic.
  */
 export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCoverProps) {
-  const { couple, date, cover } = siteConfig;
+  const { config, language } = useLanguage();
+  const { couple, date, cover } = config;
+  const isMalayalam = language === 'ml';
   const shouldReduceMotion = useReducedMotion();
 
   const [isOpening, setIsOpening] = useState(false);
@@ -168,7 +170,7 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
   return (
     <section
       id="cover"
-      aria-label="Invitation Cover"
+      aria-label={cover.ariaLabel}
       aria-busy={isOpening}
       className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[var(--color-bg-deep)] px-4 py-10 sm:px-8"
     >
@@ -300,7 +302,13 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
             transition={{ duration: 0.7, delay: 0.25, ease: EASE_OUT }}
             className="flex flex-col items-center leading-tight"
           >
-            <h1 className="font-cover-display text-[3.15rem] font-normal leading-[1.15] tracking-[0.01em] text-[var(--color-gold)] sm:text-[3.75rem]">
+            <h1
+              className={`font-cover-display font-normal text-[var(--color-gold)] ${
+                isMalayalam
+                  ? 'text-[2.35rem] leading-[1.3] sm:text-[2.95rem]'
+                  : 'text-[3.15rem] leading-[1.15] tracking-[0.01em] sm:text-[3.75rem]'
+              }`}
+            >
               <span className="block">{couple.partnerOne}</span>
               <span className="my-1 block font-cover-serif text-base font-normal italic text-[var(--color-gold-soft)] sm:text-lg">
                 &amp;

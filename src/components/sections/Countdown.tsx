@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { siteConfig } from '@/config/site';
+import { type SiteConfig } from '@/config/site';
+import { useLanguage } from '@/context/LanguageContext';
 import { useCountdown, type CountdownStatus } from '@/hooks/useCountdown';
 import { downloadWeddingCalendar } from '@/lib/calendar';
 
@@ -69,28 +70,30 @@ function CalendarIcon({ className }: { className?: string }) {
 }
 
 function formatAnnouncement(
+  countdown: SiteConfig['countdown'],
   status: CountdownStatus,
   days: number,
   hours: number,
   minutes: number
 ): string {
-  if (status === 'today') return siteConfig.countdown.todayMessage;
-  if (status === 'past') return siteConfig.countdown.pastMessage;
-  return `${days} days, ${hours} hours, and ${minutes} minutes remaining until the wedding.`;
+  if (status === 'today') return countdown.todayMessage;
+  if (status === 'past') return countdown.pastMessage;
+  return countdown.remainingAnnouncement(days, hours, minutes);
 }
 
 /**
  * Countdown & Add-to-calendar sub-section designed to sit inline within CeremonyInfo.
  */
 export function Countdown() {
-  const { ceremony, countdown } = siteConfig;
+  const { config } = useLanguage();
+  const { ceremony, countdown } = config;
   const { days, hours, minutes, seconds, status } = useCountdown(
     ceremony.dateTimeIso,
     ceremony.timeZone
   );
 
   const [announcement, setAnnouncement] = useState<string>(() =>
-    formatAnnouncement(status, days, hours, minutes)
+    formatAnnouncement(countdown, status, days, hours, minutes)
   );
   const lastAnnouncedAtRef = useRef<number>(Date.now());
   const lastStatusRef = useRef<CountdownStatus>(status);
@@ -103,9 +106,9 @@ export function Countdown() {
     if (statusChanged || throttleElapsed) {
       lastStatusRef.current = status;
       lastAnnouncedAtRef.current = now;
-      setAnnouncement(formatAnnouncement(status, days, hours, minutes));
+      setAnnouncement(formatAnnouncement(countdown, status, days, hours, minutes));
     }
-  }, [status, days, hours, minutes]);
+  }, [countdown, status, days, hours, minutes]);
 
   return (
     <motion.div
@@ -134,22 +137,22 @@ export function Countdown() {
           aria-hidden="true"
           className="mt-6 flex items-center justify-center gap-2.5 sm:mt-7 sm:gap-5"
         >
-          <CountdownUnit value={days} label="Days" />
+          <CountdownUnit value={days} label={countdown.units.days} />
           <span
             aria-hidden="true"
             className="h-8 w-px bg-[var(--color-gold)] opacity-45 sm:h-10"
           />
-          <CountdownUnit value={hours} label="Hours" />
+          <CountdownUnit value={hours} label={countdown.units.hours} />
           <span
             aria-hidden="true"
             className="h-8 w-px bg-[var(--color-gold)] opacity-45 sm:h-10"
           />
-          <CountdownUnit value={minutes} label="Minutes" />
+          <CountdownUnit value={minutes} label={countdown.units.minutes} />
           <span
             aria-hidden="true"
             className="h-8 w-px bg-[var(--color-gold)] opacity-45 sm:h-10"
           />
-          <CountdownUnit value={seconds} label="Seconds" />
+          <CountdownUnit value={seconds} label={countdown.units.seconds} />
         </div>
       ) : (
         <p className="mt-6 font-display text-[1.5rem] font-bold tracking-[0.03em] text-[var(--color-gold)] sm:mt-7 sm:text-[1.9rem]">
@@ -160,7 +163,7 @@ export function Countdown() {
       <div className="mt-7 sm:mt-8">
         <button
           type="button"
-          onClick={downloadWeddingCalendar}
+          onClick={() => downloadWeddingCalendar(config)}
           className="group inline-flex items-center gap-2.5 rounded-sm border border-[rgba(230,198,124,0.6)] bg-transparent px-5 py-2.5 font-serif text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-[var(--color-gold)] transition-colors duration-300 hover:border-[var(--color-gold)] hover:bg-[var(--color-gold)] hover:text-[var(--color-text-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-card)] sm:px-6 sm:py-3 sm:text-[0.84rem]"
         >
           <CalendarIcon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />

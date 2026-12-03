@@ -1,4 +1,4 @@
-import { siteConfig } from '@/config/site';
+import { siteConfig as defaultSiteConfig, type SiteConfig } from '@/config/site';
 
 export interface CalendarEventInput {
   uid: string;
@@ -97,8 +97,8 @@ function buildVEvent(event: CalendarEventInput, dtStamp: string): string[] {
  * Generates an RFC 5545 .ics calendar string containing both the wedding
  * ceremony and the reception events with timezone metadata and venues.
  */
-export function generateWeddingIcs(): string {
-  const { couple, ceremony, reception } = siteConfig;
+export function generateWeddingIcs(config: SiteConfig = defaultSiteConfig): string {
+  const { couple, ceremony, reception } = config;
   const dtStamp = formatUtcTimestamp(new Date());
 
   const events: CalendarEventInput[] = [
@@ -151,14 +151,14 @@ export function generateWeddingIcs(): string {
 /**
  * Triggers a browser download for the generated wedding .ics file.
  */
-export function downloadWeddingCalendar(): void {
-  const icsContent = generateWeddingIcs();
+export function downloadWeddingCalendar(config: SiteConfig = defaultSiteConfig): void {
+  const icsContent = generateWeddingIcs(config);
   const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
 
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${siteConfig.couple.partnerOne.toLowerCase()}-${siteConfig.couple.partnerTwo.toLowerCase()}-wedding.ics`;
+  link.download = `${defaultSiteConfig.couple.partnerOne.toLowerCase()}-${defaultSiteConfig.couple.partnerTwo.toLowerCase()}-wedding.ics`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

@@ -5,6 +5,8 @@ import { QuoteSection } from '@/components/sections/QuoteSection';
 import { WeddingBanner } from '@/components/sections/WeddingBanner';
 import { CeremonyInfo } from '@/components/sections/CeremonyInfo';
 import { BackgroundMusic, type BackgroundMusicHandle } from '@/components/ui/BackgroundMusic';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { LanguageProvider } from '@/context/LanguageContext';
 import { useLenis } from '@/hooks/useLenis';
 
 type InvitationStage = 'cover' | 'quote' | 'banner';
@@ -72,55 +74,60 @@ export function App() {
   }, [stage, scrollToElement]);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-svh w-full bg-[var(--color-bg-deep)]">
-        <AnimatePresence mode="wait">
-          {stage === 'cover' ? (
-            <InvitationCover
-              key="cover"
-              onOpenStart={handleOpenStart}
-              onOpened={handleOpenInvitation}
+    <LanguageProvider>
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-svh w-full bg-[var(--color-bg-deep)]">
+          <AnimatePresence mode="wait">
+            {stage === 'cover' ? (
+              <InvitationCover
+                key="cover"
+                onOpenStart={handleOpenStart}
+                onOpened={handleOpenInvitation}
+              />
+            ) : (
+              <motion.main
+                key="letter"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="mx-auto w-full max-w-[var(--container-max)] px-[var(--mobile-gutter)] sm:px-8 lg:px-12"
+              >
+                <AnimatePresence mode="wait">
+                  {stage === 'quote' ? (
+                    <QuoteSection
+                      key="quote"
+                      active
+                      onFinished={handleQuoteFinished}
+                    />
+                  ) : (
+                    <div key="banner-flow">
+                      <WeddingBanner />
+                      <CeremonyInfo />
+                    </div>
+                  )}
+                </AnimatePresence>
+
+                {/* Remaining section placeholders — content to be added in subsequent steps */}
+                <section id="story" aria-label="Our Story" />
+                <section id="events" aria-label="Events & Schedule" />
+                <section id="venue" aria-label="Venue & Travel" />
+                <section id="gallery" aria-label="Gallery" />
+                <section id="footer" aria-label="Closing Note" />
+              </motion.main>
+            )}
+          </AnimatePresence>
+
+          <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-3 sm:bottom-7 sm:right-7">
+            <LanguageSwitcher />
+            <BackgroundMusic
+              ref={musicRef}
+              shouldPlay={isOpened}
+              visible={isOpened}
             />
-          ) : (
-            <motion.main
-              key="letter"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto w-full max-w-[var(--container-max)] px-[var(--mobile-gutter)] sm:px-8 lg:px-12"
-            >
-              <AnimatePresence mode="wait">
-                {stage === 'quote' ? (
-                  <QuoteSection
-                    key="quote"
-                    active
-                    onFinished={handleQuoteFinished}
-                  />
-                ) : (
-                  <div key="banner-flow">
-                    <WeddingBanner />
-                    <CeremonyInfo />
-                  </div>
-                )}
-              </AnimatePresence>
-
-              {/* Remaining section placeholders — content to be added in subsequent steps */}
-              <section id="story" aria-label="Our Story" />
-              <section id="events" aria-label="Events & Schedule" />
-              <section id="venue" aria-label="Venue & Travel" />
-              <section id="gallery" aria-label="Gallery" />
-              <section id="footer" aria-label="Closing Note" />
-            </motion.main>
-          )}
-        </AnimatePresence>
-
-        <BackgroundMusic
-          ref={musicRef}
-          shouldPlay={isOpened}
-          visible={isOpened}
-        />
-      </div>
-    </MotionConfig>
+          </div>
+        </div>
+      </MotionConfig>
+    </LanguageProvider>
   );
 }
 

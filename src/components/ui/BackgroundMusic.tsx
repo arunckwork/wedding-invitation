@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useLanguage } from '@/context/LanguageContext';
 
 export interface BackgroundMusicHandle {
   /** Unlocks the audio element synchronously during a user gesture */
@@ -27,6 +28,7 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
     },
     ref
   ) {
+    const { config } = useLanguage();
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const hasStartedRef = useRef(false);
     const [isMuted, setIsMuted] = useState(false);
@@ -87,16 +89,16 @@ export const BackgroundMusic = forwardRef<BackgroundMusicHandle, BackgroundMusic
             <motion.button
               type="button"
               onClick={handleToggleMute}
-              aria-label={isMuted ? 'Unmute background music' : 'Mute background music'}
+              aria-label={isMuted ? config.music.unmuteAriaLabel : config.music.muteAriaLabel}
               aria-pressed={isMuted}
-              title={isMuted ? 'Unmute music' : 'Mute music'}
+              title={isMuted ? config.music.unmuteTitle : config.music.muteTitle}
               initial={{ opacity: 0, scale: 0.8, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.8 }}
               whileHover={{ scale: 1.07 }}
               whileTap={{ scale: 0.94 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(230,198,124,0.45)] bg-[linear-gradient(135deg,#4f0408_0%,#7a080e_58%,#3c0306_100%)] text-[var(--color-gold)] shadow-[0_8px_24px_rgba(0,0,0,0.55),0_0_18px_rgba(230,198,124,0.22)] transition-shadow duration-300 hover:border-[rgba(243,215,148,0.75)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.65),0_0_24px_rgba(230,198,124,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-deep)] sm:bottom-7 sm:right-7"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(230,198,124,0.45)] bg-[linear-gradient(135deg,#4f0408_0%,#7a080e_58%,#3c0306_100%)] text-[var(--color-gold)] shadow-[0_8px_24px_rgba(0,0,0,0.55),0_0_18px_rgba(230,198,124,0.22)] transition-shadow duration-300 hover:border-[rgba(243,215,148,0.75)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.65),0_0_24px_rgba(230,198,124,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-deep)]"
             >
               <svg
                 viewBox="0 0 24 24"
