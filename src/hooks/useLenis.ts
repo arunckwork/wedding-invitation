@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 export interface SmoothScrollOptions {
   duration?: number;
   offset?: number;
+  easing?: (t: number) => number;
 }
 
 /**
@@ -46,14 +47,19 @@ export function useLenis() {
   }, []);
 
   const scrollToElement = useCallback(
-    (target: HTMLElement | string, options?: SmoothScrollOptions) => {
+    (target: HTMLElement | string | number, options?: SmoothScrollOptions) => {
       const lenis = lenisRef.current;
       if (lenis) {
         lenis.scrollTo(target, {
           duration: options?.duration ?? 2.6,
           offset: options?.offset ?? 0,
-          easing: easeInOutSine,
+          easing: options?.easing ?? easeInOutSine,
         });
+        return;
+      }
+
+      if (typeof target === 'number') {
+        window.scrollTo({ top: target, behavior: 'smooth' });
         return;
       }
 

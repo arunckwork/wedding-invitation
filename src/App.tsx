@@ -9,8 +9,9 @@ import { useLenis } from '@/hooks/useLenis';
 
 type InvitationStage = 'cover' | 'quote' | 'banner';
 
-const BANNER_AUTO_SCROLL_DELAY_MS = 3200;
-const BANNER_AUTO_SCROLL_DURATION_SEC = 2.8;
+const BANNER_AUTO_SCROLL_DELAY_MS = 8000;
+const AUTO_SCROLL_SPEED_PX_PER_SEC = 42;
+const linearEasing = (t: number) => t;
 
 export function App() {
   const { scrollToElement } = useLenis();
@@ -31,7 +32,7 @@ export function App() {
     setStage('banner');
   }, []);
 
-  // Smoothly and slowly auto-scroll from WeddingBanner to CeremonyInfo after the banner reveals
+  // Smoothly and slowly auto-scroll at a constant reading pace from WeddingBanner down to the bottom
   useEffect(() => {
     if (stage !== 'banner') return;
 
@@ -49,7 +50,18 @@ export function App() {
 
     const timerId = window.setTimeout(() => {
       if (cancelled || window.scrollY > 30) return;
-      scrollToElement('#ceremony-info', { duration: BANNER_AUTO_SCROLL_DURATION_SEC });
+
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      if (maxScroll <= 0) return;
+
+      const durationSec = maxScroll / AUTO_SCROLL_SPEED_PX_PER_SEC;
+      scrollToElement(maxScroll, {
+        duration: durationSec,
+        easing: linearEasing,
+      });
     }, BANNER_AUTO_SCROLL_DELAY_MS);
 
     return () => {
