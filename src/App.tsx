@@ -61,7 +61,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh w-full bg-[var(--color-bg-deep)]">
+      <div className="min-h-svh w-full bg-[var(--color-bg-deep)]">
         <AnimatePresence mode="wait">
           {stage === 'cover' ? (
             <InvitationCover

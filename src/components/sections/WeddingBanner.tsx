@@ -18,7 +18,7 @@ export function WeddingBanner() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1.25, ease: EASE_OUT }}
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden px-4 py-16 text-center sm:px-8"
+      className="relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden px-4 py-16 text-center sm:px-8"
     >
       {/* Rich velvety crimson radial backdrop matching the banner aesthetic */}
       <div

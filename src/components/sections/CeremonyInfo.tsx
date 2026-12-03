@@ -207,7 +207,7 @@ export function CeremonyInfo() {
     <section
       id="ceremony-info"
       aria-label="Ceremony Information"
-      className="relative flex min-h-dvh w-full items-center justify-center py-12 sm:py-16"
+      className="relative flex min-h-svh w-full items-center justify-center py-12 sm:py-16"
     >
       <motion.div
         initial={{ opacity: 0, y: 28 }}
