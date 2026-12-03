@@ -32,6 +32,8 @@ const config: Config = {
         serif: ['var(--font-serif)', 'serif'],
         script: ['var(--font-script)', 'cursive'],
         sans: ['var(--font-sans)', 'sans-serif'],
+        'cover-display': ['var(--font-cover-display)', 'cursive'],
+        'cover-serif': ['var(--font-cover-serif)', 'serif'],
       },
       backgroundImage: {
         'royal-card':

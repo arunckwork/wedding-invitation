@@ -302,9 +302,9 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
             transition={{ duration: 0.7, delay: 0.25, ease: EASE_OUT }}
             className="flex flex-col items-center leading-tight"
           >
-            <h1 className="font-display text-[2rem] font-normal tracking-[0.02em] text-[var(--color-gold)] sm:text-[2.35rem]">
+            <h1 className="font-cover-display text-[3.15rem] font-normal leading-[1.15] tracking-[0.01em] text-[var(--color-gold)] sm:text-[3.75rem]">
               <span className="block">{couple.partnerOne}</span>
-              <span className="my-0.5 block font-serif text-base font-normal text-[var(--color-gold-soft)] sm:text-lg">
+              <span className="my-1 block font-cover-serif text-base font-normal italic text-[var(--color-gold-soft)] sm:text-lg">
                 &amp;
               </span>
               <span className="block">{couple.partnerTwo}</span>
@@ -335,7 +335,7 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.42, ease: EASE_OUT }}
-            className="font-serif text-[1.05rem] tracking-[0.04em] text-[var(--color-gold)] sm:text-[1.15rem]"
+            className="font-cover-serif text-[1rem] font-normal tracking-[0.06em] text-[var(--color-gold)] sm:text-[1.1rem]"
           >
             <time dateTime={date.iso}>{date.display}</time>
           </motion.p>
@@ -345,7 +345,7 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.5, ease: EASE_OUT }}
-            className="mt-4 font-serif text-[1.05rem] tracking-[0.03em] text-[var(--color-text-secondary)] sm:mt-5 sm:text-[1.12rem]"
+            className="mt-4 font-cover-serif text-[1rem] italic tracking-[0.04em] text-[var(--color-text-secondary)] sm:mt-5 sm:text-[1.08rem]"
           >
             {cover.invitationLine}
           </motion.p>
@@ -380,7 +380,7 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
               }
               whileHover={isOpening ? undefined : { scale: 1.03 }}
               whileTap={isOpening ? undefined : { scale: 0.97 }}
-              className="relative inline-flex min-w-[126px] items-center justify-center overflow-hidden rounded-full border border-[#fbe9bc]/85 bg-[linear-gradient(135deg,#f0d490_0%,#dcb76c_55%,#c99e4e_100%)] px-8 py-2.5 font-serif text-[1.05rem] font-medium tracking-[0.03em] text-[var(--color-text-dark)] shadow-[0_0_0_3px_rgba(84,5,9,0.95),0_0_0_4px_rgba(230,198,124,0.65),0_0_26px_rgba(230,198,124,0.32)] transition-shadow duration-300 hover:shadow-[0_0_0_3px_rgba(84,5,9,0.95),0_0_0_4px_rgba(243,215,148,0.85),0_0_34px_rgba(230,198,124,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#5c060b] disabled:cursor-default sm:min-w-[134px] sm:py-2.5 sm:text-[1.1rem]"
+              className="relative inline-flex min-w-[126px] items-center justify-center overflow-hidden rounded-full border border-[#fbe9bc]/85 bg-[linear-gradient(135deg,#f0d490_0%,#dcb76c_55%,#c99e4e_100%)] px-8 py-2.5 font-cover-serif text-[1rem] font-medium tracking-[0.06em] text-[var(--color-text-dark)] shadow-[0_0_0_3px_rgba(84,5,9,0.95),0_0_0_4px_rgba(230,198,124,0.65),0_0_26px_rgba(230,198,124,0.32)] transition-shadow duration-300 hover:shadow-[0_0_0_3px_rgba(84,5,9,0.95),0_0_0_4px_rgba(243,215,148,0.85),0_0_34px_rgba(230,198,124,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#5c060b] disabled:cursor-default sm:min-w-[134px] sm:py-2.5 sm:text-[1.05rem]"
             >
               {/* Shimmering flash moving left to right */}
               <motion.span
