@@ -13,16 +13,18 @@ export const EXPLODE_DEFAULTS = {
   maxRotation: 220,
   // Final scale of each tile at the end of its flight
   endScale: 0.15,
-  // Ending blur radius in px as tiles travel outward
-  endBlurPx: 4,
+  // Starting blur in px as tiles begin scattering (matches end of zoom-in)
+  startBlurPx: 2.5,
+  // Ending blur in px as tiles travel outward
+  endBlurPx: 4.5,
+  // Starting opacity for scattered tiles (keeps line-art delicate, not bold)
+  startOpacity: 0.28,
   // Maximum stagger delay in seconds based on distance from center
   maxStaggerSec: 0.14,
   // Total duration in seconds for the tile flight and fade-away
-  flightDurationSec: 1.5,
-  // Gold tint filter applied to the exploded line-art tiles
-  goldTintFilter: 'sepia(1) saturate(2.6) hue-rotate(8deg) brightness(1.38)',
-  // Warm gold drop-shadow glow on flying tiles
-  goldGlowFilter: 'drop-shadow(0 0 8px rgba(230,190,110,0.65))',
+  flightDurationSec: 1.4,
+  // Subtle warm gold tint filter without heavy brightness/boldness boost
+  goldTintFilter: 'sepia(0.65) saturate(1.5) hue-rotate(8deg) brightness(1.02)',
 } as const;
 
 export type ExplodePhase = 'idle' | 'awaken' | 'tremble' | 'explode';
@@ -78,41 +80,32 @@ const imagePhaseVariants: Variants = {
     y: 0,
     x: 0,
     rotate: 0,
-    filter: 'blur(0px) brightness(1) drop-shadow(0 0 0px rgba(230,190,110,0))',
+    filter: 'blur(0px) brightness(1)',
   }),
   awaken: (custom: { flipped: boolean; direction: 'up' | 'down' }) => ({
-    opacity: [0.35, 1],
-    scale: [1, 1.1],
+    opacity: EXPLODE_DEFAULTS.startOpacity,
+    scale: 1.38,
     scaleY: custom.flipped ? -1 : 1,
-    y: custom.direction === 'up' ? -10 : 10,
+    // Continuously drift towards the center of the card without stopping before scatter
+    y: custom.direction === 'up' ? 48 : -48,
     x: 0,
     rotate: 0,
-    filter: [
-      'blur(6px) brightness(1) drop-shadow(0 0 0px rgba(230,190,110,0))',
-      'blur(1px) brightness(1.35) drop-shadow(0 0 12px rgba(230,190,110,0.6))',
-    ],
+    filter: `blur(${EXPLODE_DEFAULTS.startBlurPx}px) brightness(1)`,
     transition: {
-      duration: 0.65,
-      scale: { type: 'spring', stiffness: 260, damping: 14, mass: 0.8 },
-      opacity: { duration: 0.55, ease: 'easeOut' },
-      y: { duration: 0.65, ease: EASE_OUT_SOFT },
-      filter: { duration: 0.6, ease: 'easeOut' },
+      duration: 1.5,
+      ease: 'linear',
     },
   }),
   tremble: (custom: { flipped: boolean; direction: 'up' | 'down' }) => ({
-    opacity: 1,
-    scale: 1.1,
+    opacity: EXPLODE_DEFAULTS.startOpacity,
+    scale: 1.38,
     scaleY: custom.flipped ? -1 : 1,
-    y: custom.direction === 'up' ? [-10, -9, -11, -9.5, -10.5, -10] : [10, 11, 9, 10.5, 9.5, 10],
-    x: [0, -1, 1, -1, 1, 0],
-    rotate: [0, -0.4, 0.4, -0.35, 0.35, 0],
-    filter: [
-      'blur(1px) brightness(1.35) drop-shadow(0 0 12px rgba(230,190,110,0.6))',
-      'blur(0.5px) brightness(1.85) drop-shadow(0 0 18px rgba(243,215,148,0.85))',
-      'blur(1px) brightness(1.45) drop-shadow(0 0 14px rgba(230,190,110,0.7))',
-    ],
+    y: custom.direction === 'up' ? 48 : -48,
+    x: 0,
+    rotate: 0,
+    filter: `blur(${EXPLODE_DEFAULTS.startBlurPx}px) brightness(1)`,
     transition: {
-      duration: 0.2,
+      duration: 0.15,
       ease: 'linear',
     },
   }),
@@ -124,16 +117,16 @@ const tileVariants: Variants = {
     y: 0,
     rotate: 0,
     scale: 1,
-    opacity: 1,
-    filter: `blur(0px) ${EXPLODE_DEFAULTS.goldTintFilter} ${EXPLODE_DEFAULTS.goldGlowFilter}`,
+    opacity: EXPLODE_DEFAULTS.startOpacity,
+    filter: `blur(${EXPLODE_DEFAULTS.startBlurPx}px) ${EXPLODE_DEFAULTS.goldTintFilter}`,
   },
   explode: (custom: TileCustom) => ({
     x: custom.tx,
     y: custom.ty,
     rotate: custom.rotate,
     scale: EXPLODE_DEFAULTS.endScale,
-    opacity: [1, 1, 0],
-    filter: `blur(${EXPLODE_DEFAULTS.endBlurPx}px) ${EXPLODE_DEFAULTS.goldTintFilter} drop-shadow(0 0 4px rgba(230,190,110,0))`,
+    opacity: [EXPLODE_DEFAULTS.startOpacity, EXPLODE_DEFAULTS.startOpacity * 0.8, 0],
+    filter: `blur(${EXPLODE_DEFAULTS.endBlurPx}px) ${EXPLODE_DEFAULTS.goldTintFilter}`,
     transition: {
       duration: custom.duration,
       delay: custom.delay,

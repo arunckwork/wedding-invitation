@@ -8,16 +8,16 @@ import { GoldDust, type DustOriginRect } from '@/components/ui/GoldDust';
 export const ANIMATION = {
   // Duration in ms for the initial button squish and ripple
   buttonPressMs: 250,
-  // Delay in ms before the botanicals begin awakening
-  awakenStartMs: 150,
-  // Delay in ms when the botanicals start their pre-shatter tremble
-  trembleStartMs: 800,
-  // Delay in ms when the botanicals shatter into tiles and gold dust
-  explodeStartMs: 1000,
-  // Delay in ms when card content and border glow begin fading away
-  fadeAwayStartMs: 1600,
+  // Delay in ms before the botanicals begin slowly zooming in towards center
+  awakenStartMs: 100,
+  // Delay in ms when the botanicals scatter into tiles and gold dust mid-zoom
+  explodeStartMs: 1050,
+  // Delay in ms when the card begins its short recoil and upward exit
+  exitStartMs: 1550,
+  // Duration in sec of the card's recoil + upward ease-out exit
+  exitDurationSec: 1.55,
   // Delay in ms when onOpened() is invoked to transition to the next section
-  completeMs: 2400,
+  completeMs: 3150,
   // Duration in ms for the reduced-motion crossfade fallback
   reducedMotionMs: 400,
   // Tile grid columns/rows on desktop (>= 640px)
@@ -60,7 +60,7 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
   const [isOpening, setIsOpening] = useState(false);
   const [artPhase, setArtPhase] = useState<ExplodePhase>('idle');
   const [explodeTriggered, setExplodeTriggered] = useState(false);
-  const [isFadingAway, setIsFadingAway] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
   const [isReducedFading, setIsReducedFading] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [dustOrigins, setDustOrigins] = useState<DustOriginRect[]>([]);
@@ -107,21 +107,14 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
       return;
     }
 
-    // 1. Awaken / Pop (0.15s - 0.8s)
+    // 1. Slow zoom-in towards center with slight blur (0.1s - 0.95s)
     timersRef.current.push(
       window.setTimeout(() => {
         setArtPhase('awaken');
       }, ANIMATION.awakenStartMs)
     );
 
-    // 2. Tremble (0.8s - 1.0s)
-    timersRef.current.push(
-      window.setTimeout(() => {
-        setArtPhase('tremble');
-      }, ANIMATION.trembleStartMs)
-    );
-
-    // 3 & 4. Explode + Gold Dust (1.0s - 2.4s)
+    // 2. Scatter into tiles + Gold Dust (0.95s)
     timersRef.current.push(
       window.setTimeout(() => {
         const origins: DustOriginRect[] = [];
@@ -151,14 +144,14 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
       }, ANIMATION.explodeStartMs)
     );
 
-    // 5. Fade-away (1.6s - 2.6s)
+    // 3. Card short recoil + ease-out upwards (1.45s - 2.35s)
     timersRef.current.push(
       window.setTimeout(() => {
-        setIsFadingAway(true);
-      }, ANIMATION.fadeAwayStartMs)
+        setIsExiting(true);
+      }, ANIMATION.exitStartMs)
     );
 
-    // 6. Complete (~2.4s)
+    // 4. Complete (~2.4s)
     timersRef.current.push(
       window.setTimeout(() => {
         notifyOpened();
@@ -168,7 +161,9 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
 
   const gridSize = isMobile ? ANIMATION.mobileGrid : ANIMATION.desktopGrid;
   const dustCount = isMobile ? ANIMATION.mobileDustCount : ANIMATION.desktopDustCount;
-  const isContentDimmed = isOpening && !isFadingAway && !isReducedFading;
+  const isContentDimmed = isOpening && !isExiting && !isReducedFading;
+  const exitTravelY =
+    typeof window !== 'undefined' ? -(window.innerHeight + 160) : -1100;
 
   return (
     <section
@@ -201,21 +196,26 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
         animate={
           isReducedFading
             ? { opacity: 0, y: 0, scale: 1 }
-            : isFadingAway
+            : isExiting
               ? {
-                  opacity: 0,
-                  y: 0,
-                  scale: 0.98,
-                  boxShadow:
-                    '0 24px 64px rgba(0,0,0,0.4), 0 0 90px rgba(230,198,124,0.38)',
+                  opacity: 1,
+                  y: [0, 28, exitTravelY],
+                  scale: [1, 0.985, 1],
                 }
               : { opacity: 1, y: 0, scale: 1 }
         }
         transition={
           isReducedFading
             ? { duration: ANIMATION.reducedMotionMs / 1000, ease: 'easeOut' }
-            : isFadingAway
-              ? { duration: 0.95, ease: EASE_OUT }
+            : isExiting
+              ? {
+                  duration: ANIMATION.exitDurationSec,
+                  times: [0, 0.26, 1],
+                  ease: [
+                    [0.37, 0, 0.63, 1],
+                    [0.16, 1, 0.3, 1],
+                  ],
+                }
               : { duration: 0.85, ease: EASE_OUT }
         }
         className="relative w-full max-w-[358px] overflow-hidden rounded-[8px] border border-[rgba(230,198,124,0.16)] bg-[linear-gradient(135deg,#4f0408_0%,#7a080e_46%,#5c050a_76%,#3c0306_100%)] px-6 py-9 text-center shadow-[0_24px_64px_rgba(0,0,0,0.68),0_0_80px_rgba(122,8,14,0.32)] sm:max-w-[540px] sm:px-12 sm:py-11"
@@ -256,13 +256,11 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
         {/* Card Content */}
         <motion.div
           animate={
-            isFadingAway
-              ? { opacity: 0, scale: 0.96 }
-              : isContentDimmed
-                ? { opacity: 0.6, scale: 1 }
-                : { opacity: 1, scale: 1 }
+            isContentDimmed
+              ? { opacity: 0.72, scale: 1 }
+              : { opacity: 1, scale: 1 }
           }
-          transition={{ duration: isFadingAway ? 0.85 : 0.45, ease: EASE_OUT }}
+          transition={{ duration: 0.45, ease: EASE_OUT }}
           className="relative z-10 flex flex-col items-center"
         >
           {/* Top Gold Heart Medallion */}
@@ -335,7 +333,7 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.42, ease: EASE_OUT }}
-            className="font-cover-serif text-[1rem] font-normal tracking-[0.06em] text-[var(--color-gold)] sm:text-[1.1rem]"
+            className="font-display text-[1rem] font-normal tracking-[0.06em] text-[var(--color-gold)] sm:text-[1.1rem]"
           >
             <time dateTime={date.iso}>{date.display}</time>
           </motion.p>
@@ -345,7 +343,7 @@ export function InvitationCover({ onOpen, onOpened, onOpenStart }: InvitationCov
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.5, ease: EASE_OUT }}
-            className="mt-4 font-cover-serif text-[1rem] italic tracking-[0.04em] text-[var(--color-text-secondary)] sm:mt-5 sm:text-[1.08rem]"
+            className="mt-4 font-serif text-[1rem] italic tracking-[0.04em] text-[var(--color-text-secondary)] sm:mt-5 sm:text-[1.08rem]"
           >
             {cover.invitationLine}
           </motion.p>
